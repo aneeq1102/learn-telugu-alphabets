@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telugu Aksharalu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --card: #1a1829;
+    --accent: #ff6b35;
+    --gold: #f5c842;
+    --text: #fffffe;
+    --muted: #a7a9be;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,107,53,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(245,200,66,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  h1 span { color: var(--gold); }
+
+  .progress-bar {
+    width: 320px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 2.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  .card-wrapper {
+    perspective: 1000px;
+    width: 320px;
+    height: 320px;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+  }
+
+  .card-front {
+    background: var(--card);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .card-back {
+    background: linear-gradient(135deg, #1e1b2e, #12101f);
+    transform: rotateY(180deg);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  }
+
+  .telugu-letter {
+    font-size: 9rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--text) 0%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeIn 0.4s ease;
+    user-select: none;
+  }
+
+  .hint {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .answer-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .romanized {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--text);
+  }
+
+  .romanized-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  .counter {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-top: 0.75rem;
+  }
+  .counter span { color: var(--text); font-weight: 400; }
+
+  .controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  button {
+    border: none;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.2s ease;
+  }
+
+  .btn-flip {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .btn-flip:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent), #e85d04);
+    color: white;
+    padding: 0.75rem 2.5rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    box-shadow: 0 8px 24px rgba(255,107,53,0.35);
+  }
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(255,107,53,0.45);
+  }
+  .btn-next:active { transform: translateY(0); }
+
+  .input-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+
+  input[type="text"] {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.65rem 1.2rem;
+    border-radius: 50px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.9rem;
+    width: 160px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: rgba(255,255,255,0.2); }
+
+  .result-badge {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 50px;
+    display: none;
+    letter-spacing: 0.05em;
+  }
+  .result-badge.correct { background: rgba(52,211,153,0.15); color: #34d399; display: inline-block; }
+  .result-badge.wrong { background: rgba(239,68,68,0.15); color: #ef4444; display: inline-block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .card.shake { animation: shake 0.3s ease; }
+</style>
+</head>
+<body>
+
+<h1>Telugu <span>Aksharalu</span></h1>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="card-wrapper">
+  <div class="card" id="card">
+    <div class="card-face card-front">
+      <div class="telugu-letter" id="teluguLetter">అ</div>
+      <div class="hint">tap to reveal</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="answer-label">Pronunciation</div>
+      <div class="romanized" id="romanized">a</div>
+      <div class="romanized-sub" id="romanizedSub">as in "fun"</div>
+    </div>
+  </div>
+</div>
+
+<div class="counter">Card <span id="current">1</span> of <span id="total">52</span></div>
+
+<div class="input-row" style="margin-top:1.25rem;">
+  <input type="text" id="guessInput" placeholder="Type romanization…" />
+  <span class="result-badge" id="resultBadge"></span>
+</div>
+
+<div class="controls">
+  <button class="btn-flip" onclick="flipCard()">Flip</button>
+  <button class="btn-next" onclick="nextCard()">Next →</button>
+</div>
+
+<script>
+const letters = [
+  // Vowels
+  { telugu: 'అ', roman: 'a', hint: 'as in "sun"' },
+  { telugu: 'ఆ', roman: 'aa', hint: 'as in "father"' },
+  { telugu: 'ఇ', roman: 'i', hint: 'as in "pin"' },
+  { telugu: 'ఈ', roman: 'ii', hint: 'as in "feet"' },
+  { telugu: 'ఉ', roman: 'u', hint: 'as in "put"' },
+  { telugu: 'ఊ', roman: 'uu', hint: 'as in "boot"' },
+  { telugu: 'ఎ', roman: 'e', hint: 'as in "bed"' },
+  { telugu: 'ఏ', roman: 'ee', hint: 'as in "day"' },
+  { telugu: 'ఐ', roman: 'ai', hint: 'as in "aisle"' },
+  { telugu: 'ఒ', roman: 'o', hint: 'as in "open"' },
+  { telugu: 'ఓ', roman: 'oo', hint: 'as in "go"' },
+  { telugu: 'ఔ', roman: 'au', hint: 'as in "cow"' },
+  // Consonants
+  { telugu: 'క', roman: 'ka', hint: 'as in "sky"' },
+  { telugu: 'ఖ', roman: 'kha', hint: 'aspirated k' },
+  { telugu: 'గ', roman: 'ga', hint: 'as in "go"' },
+  { telugu: 'ఘ', roman: 'gha', hint: 'aspirated g' },
+  { telugu: 'చ', roman: 'cha', hint: 'as in "chair"' },
+  { telugu: 'జ', roman: 'ja', hint: 'as in "jump"' },
+  { telugu: 'ట', roman: 'Ta', hint: 'retroflex T' },
+  { telugu: 'డ', roman: 'Da', hint: 'retroflex D' },
+  { telugu: 'త', roman: 'ta', hint: 'dental t' },
+  { telugu: 'థ', roman: 'tha', hint: 'aspirated t' },
+  { telugu: 'ద', roman: 'da', hint: 'dental d' },
+  { telugu: 'ధ', roman: 'dha', hint: 'aspirated d' },
+  { telugu: 'న', roman: 'na', hint: 'as in "name"' },
+  { telugu: 'ప', roman: 'pa', hint: 'as in "spin"' },
+  { telugu: 'ఫ', roman: 'pha', hint: 'aspirated p' },
+  { telugu: 'బ', roman: 'ba', hint: 'as in "ball"' },
+  { telugu: 'భ', roman: 'bha', hint: 'aspirated b' },
+  { telugu: 'మ', roman: 'ma', hint: 'as in "moon"' },
+  { telugu: 'య', roman: 'ya', hint: 'as in "yes"' },
+  { telugu: 'ర', roman: 'ra', hint: 'as in "run"' },
+  { telugu: 'ల', roman: 'la', hint: 'as in "luck"' },
+  { telugu: 'వ', roman: 'va', hint: 'as in "vine"' },
+  { telugu: 'శ', roman: 'sha', hint: 'as in "shoe"' },
+  { telugu: 'స', roman: 'sa', hint: 'as in "sun"' },
+  { telugu: 'హ', roman: 'ha', hint: 'as in "hat"' },
+  { telugu: 'ళ', roman: 'lla', hint: 'retroflex L' },
+  { telugu: 'క్ష', roman: 'ksha', hint: 'combined ksha' },
+  { telugu: 'ఱ', roman: 'rra', hint: 'rolled R' },
+];
+
+// Shuffle
+const shuffled = [...letters].sort(() => Math.random() - 0.5);
+let current = 0;
+let isFlipped = false;
+
+const cardEl = document.getElementById('card');
+const letterEl = document.getElementById('teluguLetter');
+const romanEl = document.getElementById('romanized');
+const romanSubEl = document.getElementById('romanizedSub');
+const currentEl = document.getElementById('current');
+const totalEl = document.getElementById('total');
+const progressFill = document.getElementById('progressFill');
+const guessInput = document.getElementById('guessInput');
+const resultBadge = document.getElementById('resultBadge');
+
+totalEl.textContent = shuffled.length;
+
+function render() {
+  const l = shuffled[current];
+  letterEl.textContent = l.telugu;
+  romanEl.textContent = l.roman;
+  romanSubEl.textContent = l.hint;
+  currentEl.textContent = current + 1;
+  progressFill.style.width = ((current + 1) / shuffled.length * 100) + '%';
+  guessInput.value = '';
+  resultBadge.className = 'result-badge';
+  resultBadge.textContent = '';
+  if (isFlipped) { cardEl.classList.remove('flipped'); isFlipped = false; }
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  cardEl.classList.toggle('flipped', isFlipped);
+}
+
+cardEl.addEventListener('click', flipCard);
+
+function nextCard() {
+  const guess = guessInput.value.trim().toLowerCase();
+  const correct = shuffled[current].roman.toLowerCase();
+
+  if (guess && !isFlipped) {
+    if (guess === correct) {
+      resultBadge.textContent = '✓ Correct!';
+      resultBadge.className = 'result-badge correct';
+    } else {
+      resultBadge.textContent = `✗ It's "${correct}"`;
+      resultBadge.className = 'result-badge wrong';
+      cardEl.classList.add('shake');
+      setTimeout(() => cardEl.classList.remove('shake'), 300);
+      flipCard();
+      return;
+    }
+  }
+
+  setTimeout(() => {
+    current = (current + 1) % shuffled.length;
+    if (current === 0) shuffled.sort(() => Math.random() - 0.5);
+    render();
+  }, guess && !isFlipped ? 600 : 0);
+}
+
+guessInput.addEventListener('keydown', e => { if (e.key === 'Enter') nextCard(); });
+
+render();
+</script>
+</body>
+</html>
